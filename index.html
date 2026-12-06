@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+  <title>2026 Google Cloud 연말 스페셜 퀴즈쇼</title>
+  <meta name="description" content="2026 Google Cloud Korea Partner Appreciation Day 모바일 실시간 퀴즈쇼 참가 페이지" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;600;700;800;900&family=Noto+Serif+KR:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <canvas id="confetti-canvas" aria-hidden="true"></canvas>
+
+  <main class="player-shell">
+    <!-- Persistent status bar (visible after join) -->
+    <div id="p-status-bar" class="player-status-bar" style="display:none;">
+      <span id="p-bar-name">✨ 참가자</span>
+      <span><strong id="p-bar-score">0</strong>점</span>
+    </div>
+
+    <!-- 1. JOIN VIEW -->
+    <section id="p-view-join" class="view is-active">
+      <div class="player-header">
+        <div class="laurel-eyebrow" style="font-size:0.84rem;">
+          <svg viewBox="0 0 28 48" aria-hidden="true"><path d="M18 44c-6-5-11-12-12-21-1-8 2-15 8-20-2 5-3 11-2 17 1 8 5 15 11 20l-5 4zm-6-32c-4 1-7 4-8 7 4 0 7-2 8-7zm-2 10c-4 0-7 2-9 5 4 1 7-1 9-5zm1 9c-4-1-7 1-9 4 4 1 7 0 9-4zm4 8c-4-1-7 0-9 3 4 2 7 1 9-3z"/></svg>
+          <span>올 한 해도 함께해서 행복했습니다</span>
+          <svg class="flip" viewBox="0 0 28 48" aria-hidden="true"><path d="M18 44c-6-5-11-12-12-21-1-8 2-15 8-20-2 5-3 11-2 17 1 8 5 15 11 20l-5 4zm-6-32c-4 1-7 4-8 7 4 0 7-2 8-7zm-2 10c-4 0-7 2-9 5 4 1 7-1 9-5zm1 9c-4-1-7 1-9 4 4 1 7 0 9-4zm4 8c-4-1-7 0-9 3 4 2 7 1 9-3z"/></svg>
+        </div>
+        <h1 class="gala-title">2026 연말 스페셜 퀴즈쇼</h1>
+      </div>
+
+      <form id="join-form" class="panel join-form" autocomplete="off">
+        <div class="form-group">
+          <label class="form-label" for="input-pin">입장 PIN 번호 (6자리)</label>
+          <input id="input-pin" class="field-input pin-input" type="text" inputmode="numeric" maxlength="6" placeholder="000000" required />
+        </div>
+
+        <div class="form-group">
+          <span class="form-label">소속 파트너사 선택 (선택 시 자동 입력)</span>
+          <div id="partner-chips" class="partner-chips"></div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="input-nick">닉네임 (예: 메가존_홍길동)</label>
+          <input id="input-nick" class="field-input" type="text" maxlength="26" placeholder="회사명_성함 또는 닉네임" required />
+        </div>
+
+        <div id="join-error" class="form-error" role="alert"></div>
+        <button type="submit" id="btn-join" class="btn btn-gold btn-lg" style="width:100%;">퀴즈쇼 입장하기 →</button>
+      </form>
+
+      <div class="host-switch-link">
+        진행자(화면공유)이신가요? <a href="host.html">진행자 화면 열기 →</a>
+      </div>
+    </section>
+
+    <!-- 2. WAITING LOBBY VIEW -->
+    <section id="p-view-waiting" class="view">
+      <div class="panel waiting-card">
+        <div id="p-wait-avatar" class="waiting-avatar">✨</div>
+        <h2 id="p-wait-nick" class="gala-title" style="font-size:1.5rem;">참가자</h2>
+        <p style="margin:0;color:var(--gold-champagne);font-weight:700;">입장 완료! 스크린을 확인해 주세요</p>
+        <p style="margin:0;color:var(--ink-secondary);font-size:0.9rem;line-height:1.6;">
+          진행자가 퀴즈를 시작하면<br />이 화면에 자동으로 문제가 열립니다.
+        </p>
+        <div class="pulse-dots" aria-hidden="true"><span></span><span></span><span></span></div>
+        <button type="button" id="btn-leave-room" class="btn btn-sm btn-ghost" style="margin-top:12px;">다른 방으로 재입장</button>
+      </div>
+    </section>
+
+    <!-- 3. PLAY QUESTION VIEW -->
+    <section id="p-view-play" class="view">
+      <div class="timer-track" style="margin-bottom:12px;"><div id="p-timer-fill" class="timer-fill"></div></div>
+      <div class="panel player-q-card">
+        <div class="player-q-meta">
+          <span id="p-q-num">Q1 / 21</span>
+          <span id="p-q-timer">15초</span>
+        </div>
+        <div id="p-q-img-wrap" class="player-q-img-wrap" style="display:none;">
+          <img id="p-q-img" class="player-q-img" alt="퀴즈 참고 이미지" />
+        </div>
+        <h2 id="p-q-text" class="player-q-text"></h2>
+      </div>
+      <div id="p-choices" class="mobile-choices"></div>
+      <p id="p-submit-status" style="text-align:center;color:var(--gold-champagne);font-weight:700;margin:14px 0 0;min-height:1.4em;"></p>
+    </section>
+
+    <!-- 4. ROUND RESULT FEEDBACK VIEW -->
+    <section id="p-view-result" class="view">
+      <div class="panel feedback-card">
+        <div id="p-res-icon" class="feedback-icon">🎉</div>
+        <h2 id="p-res-title" class="feedback-title">정답입니다!</h2>
+        <div id="p-res-delta" class="feedback-delta">+920점</div>
+        <div id="p-res-img-wrap" class="player-q-img-wrap" style="display:none;margin:4px 0;">
+          <img id="p-res-img" class="player-res-img" alt="정답 해설 이미지" />
+        </div>
+        <p id="p-res-answer" style="margin:4px 0 0;color:var(--gold-champagne);font-weight:700;font-size:0.95rem;"></p>
+        <p id="p-res-explain" style="margin:0;color:var(--ink-secondary);font-size:0.88rem;line-height:1.55;word-break:keep-all;"></p>
+        <div class="feedback-rank-box">
+          <div><span>현재 순위</span><strong id="p-res-rank">-위</strong></div>
+          <div><span>누적 점수</span><strong id="p-res-score">0점</strong></div>
+          <div><span>연속 정답</span><strong id="p-res-streak">0회</strong></div>
+        </div>
+        <p style="margin:8px 0 0;font-size:0.82rem;color:var(--ink-muted);">다음 문제를 기다리고 있습니다...</p>
+      </div>
+    </section>
+
+    <!-- 5. FINAL PODIUM PERSONAL CARD VIEW -->
+    <section id="p-view-final" class="view">
+      <div class="panel feedback-card">
+        <div id="p-fin-icon" class="feedback-icon">🏆</div>
+        <div class="laurel-eyebrow" style="font-size:0.82rem;"><span>2026 연말 스페셜 퀴즈쇼 최종 성적</span></div>
+        <h2 id="p-fin-rank" class="gala-title" style="font-size:2rem;">최종 1위!</h2>
+        <p id="p-fin-nick" style="margin:0;color:var(--ink-primary);font-weight:700;font-size:1.1rem;"></p>
+        <div class="feedback-rank-box">
+          <div><span>최종 점수</span><strong id="p-fin-score">0점</strong></div>
+          <div><span>정답률</span><strong id="p-fin-acc">0 / 21</strong></div>
+        </div>
+        <p style="margin:10px 0 0;color:var(--ink-secondary);font-size:0.88rem;line-height:1.6;">
+          올 한 해 구글 클라우드와 함께해 주셔서 진심으로 감사합니다.<br />따뜻한 연말 보내세요 ✨
+        </p>
+        <button type="button" id="btn-final-rejoin" class="btn btn-sm btn-ghost" style="margin-top:8px;">새 게임 입장하기</button>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="quiz-config.js"></script>
+  <script type="module" src="player.js"></script>
+</body>
+</html>

@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>진행자 화면 | 2026 Google Cloud 연말 스페셜 퀴즈쇼</title>
+  <meta name="description" content="2026 Google Cloud Korea Partner Appreciation Day 실시간 퀴즈쇼 진행자(화면공유) 대시보드" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;600;700;800;900&family=Noto+Serif+KR:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <canvas id="confetti-canvas" aria-hidden="true"></canvas>
+
+  <div class="host-shell">
+    <!-- Top Control Bar -->
+    <header class="host-topbar">
+      <div class="host-brand">
+        <span class="host-brand-title">✦ 2026 연말 스페셜 퀴즈쇼</span>
+        <button type="button" id="top-pin-btn" class="host-pin-badge" title="클릭하여 입장 링크 복사">PIN <span id="top-pin">------</span></button>
+        <span id="mode-tag" class="mode-tag">로컬 리허설</span>
+      </div>
+      <div class="host-controls">
+        <button type="button" id="btn-sound" class="btn btn-sm btn-ghost">🔊 효과음 켜짐</button>
+        <button type="button" id="btn-edit-quiz" class="btn btn-sm btn-ghost">✏️ 퀴즈 편집 (<span id="q-count-badge">21</span>)</button>
+        <button type="button" id="btn-fullscreen" class="btn btn-sm btn-ghost">⛶ 전체화면</button>
+        <button type="button" id="btn-new-room" class="btn btn-sm btn-ghost">🔄 새 방 만들기</button>
+      </div>
+    </header>
+
+    <main class="host-stage">
+      <!-- 1. LOBBY VIEW -->
+      <section id="view-lobby" class="view is-active">
+        <div class="lobby-hero">
+          <div class="laurel-eyebrow">
+            <svg viewBox="0 0 28 48" aria-hidden="true"><path d="M18 44c-6-5-11-12-12-21-1-8 2-15 8-20-2 5-3 11-2 17 1 8 5 15 11 20l-5 4zm-6-32c-4 1-7 4-8 7 4 0 7-2 8-7zm-2 10c-4 0-7 2-9 5 4 1 7-1 9-5zm1 9c-4-1-7 1-9 4 4 1 7 0 9-4zm4 8c-4-1-7 0-9 3 4 2 7 1 9-3z"/></svg>
+            <span id="lobby-eyebrow">올 한 해도 여러분과 함께해서 행복했습니다</span>
+            <svg class="flip" viewBox="0 0 28 48" aria-hidden="true"><path d="M18 44c-6-5-11-12-12-21-1-8 2-15 8-20-2 5-3 11-2 17 1 8 5 15 11 20l-5 4zm-6-32c-4 1-7 4-8 7 4 0 7-2 8-7zm-2 10c-4 0-7 2-9 5 4 1 7-1 9-5zm1 9c-4-1-7 1-9 4 4 1 7 0 9-4zm4 8c-4-1-7 0-9 3 4 2 7 1 9-3z"/></svg>
+          </div>
+          <h1 id="lobby-title" class="gala-title">2026 연말 스페셜 퀴즈쇼</h1>
+          <p id="lobby-org" class="gala-subtitle">Google Cloud Korea Partner Appreciation Day</p>
+        </div>
+
+        <div class="lobby-grid">
+          <div class="panel join-card">
+            <div class="qr-frame">
+              <img id="lobby-qr" alt="퀴즈 참여 QR 코드" />
+            </div>
+            <div class="pin-display">
+              <div class="pin-label">입장 PIN 번호</div>
+              <div id="lobby-pin" class="pin-digits">------</div>
+            </div>
+            <div class="join-url-row">
+              <span id="lobby-url" class="join-url-text"></span>
+              <button type="button" id="btn-copy-url" class="btn btn-sm">복사</button>
+            </div>
+          </div>
+
+          <div class="panel roster-card">
+            <div class="roster-head">
+              <div class="roster-count">
+                <strong id="lobby-player-count">0</strong>
+                <span>명 입장 완료</span>
+              </div>
+              <span style="color:var(--ink-secondary);font-size:0.88rem;">닉네임 안내: <strong>회사명_성함</strong> (예: 메가존_홍길동)</span>
+            </div>
+
+            <div id="lobby-roster" class="roster-chips">
+              <div class="roster-empty">
+                스마트폰으로 좌측 QR 코드를 스캔하면<br />참가자 닉네임이 이곳에 실시간으로 올라옵니다 ✨
+              </div>
+            </div>
+
+            <div class="roster-footer">
+              <div class="rehearsal-tools">
+                <button type="button" id="btn-open-player" class="btn btn-sm">📱 내 브라우저 참가자 탭 열기</button>
+                <button type="button" id="btn-add-bots-10" class="btn btn-sm btn-ghost">🤖 가상 +10명</button>
+                <button type="button" id="btn-add-bots-50" class="btn btn-sm btn-ghost">🤖 50명 채우기</button>
+              </div>
+              <button type="button" id="btn-start-quiz" class="btn btn-gold btn-lg">퀴즈쇼 시작하기 →</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. QUESTION & REVEAL VIEW -->
+      <section id="view-question" class="view">
+        <div class="q-meta-bar">
+          <div class="q-round-info">
+            <span id="q-num-tag" class="q-num-tag">Q1 / 21</span>
+            <span id="q-cat-tag" class="q-cat-tag">Google AI</span>
+          </div>
+          <div class="q-live-stats">
+            <div class="stat-box">
+              <strong id="q-answered">0</strong>
+              <span>/ <span id="q-total-players">0</span>명 응답</span>
+            </div>
+            <div id="timer-box" class="stat-box timer-box">
+              <strong id="q-timer">15</strong>
+              <span>초</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="timer-track"><div id="timer-fill" class="timer-fill"></div></div>
+
+        <article id="question-card" class="panel question-card">
+          <div id="q-img-wrap" class="question-img-wrap" style="display:none;">
+            <img id="q-img" class="question-img" alt="퀴즈 문제 이미지" />
+          </div>
+          <h2 id="q-text" class="question-text"></h2>
+        </article>
+
+        <div id="host-choices" class="choices-grid"></div>
+
+        <!-- Answer Reveal Distribution + Photo + Explanation -->
+        <div id="reveal-panel" class="panel reveal-panel" style="display:none;">
+          <div id="dist-bars" class="dist-bars"></div>
+          <div id="reveal-img-wrap" class="reveal-img-wrap" style="display:none;">
+            <img id="reveal-img" class="reveal-img" alt="정답 해설 이미지" />
+          </div>
+          <div class="explain-box">
+            <div id="explain-answer" class="explain-answer-line"></div>
+            <p id="explain-body" class="explain-body"></p>
+          </div>
+        </div>
+
+        <div class="stage-actions">
+          <span class="shortcut-hint">단축키: Space / → 다음 단계 · M 음소거 · F 전체화면</span>
+          <div style="display:flex;gap:10px;">
+            <button type="button" id="btn-reveal-now" class="btn btn-gold btn-lg">정답 공개하기 →</button>
+            <button type="button" id="btn-show-leaderboard" class="btn btn-gold btn-lg" style="display:none;">실시간 순위 보기 →</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. LEADERBOARD VIEW -->
+      <section id="view-leaderboard" class="view">
+        <div class="panel lb-panel">
+          <div class="lb-head">
+            <div class="laurel-eyebrow" style="margin-bottom:4px;">
+              <span id="lb-round-sub">ROUND 1 완료 · 실시간 Top 8</span>
+            </div>
+            <h2 class="gala-title">실시간 명예의 전당</h2>
+          </div>
+          <div id="lb-list" class="lb-list"></div>
+          <div class="stage-actions" style="margin-top:22px;">
+            <button type="button" id="btn-lb-all" class="btn btn-sm btn-ghost">📋 전체 순위 보기</button>
+            <button type="button" id="btn-next-q" class="btn btn-gold btn-lg">다음 문제로 →</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. FINAL PODIUM VIEW (1st, 2nd, 3rd) -->
+      <section id="view-podium" class="view">
+        <div class="podium-wrap">
+          <div class="laurel-eyebrow">
+            <svg viewBox="0 0 28 48" aria-hidden="true"><path d="M18 44c-6-5-11-12-12-21-1-8 2-15 8-20-2 5-3 11-2 17 1 8 5 15 11 20l-5 4zm-6-32c-4 1-7 4-8 7 4 0 7-2 8-7zm-2 10c-4 0-7 2-9 5 4 1 7-1 9-5zm1 9c-4-1-7 1-9 4 4 1 7 0 9-4zm4 8c-4-1-7 0-9 3 4 2 7 1 9-3z"/></svg>
+            <span>2026 Google Cloud Partner Appreciation Day</span>
+            <svg class="flip" viewBox="0 0 28 48" aria-hidden="true"><path d="M18 44c-6-5-11-12-12-21-1-8 2-15 8-20-2 5-3 11-2 17 1 8 5 15 11 20l-5 4zm-6-32c-4 1-7 4-8 7 4 0 7-2 8-7zm-2 10c-4 0-7 2-9 5 4 1 7-1 9-5zm1 9c-4-1-7 1-9 4 4 1 7 0 9-4zm4 8c-4-1-7 0-9 3 4 2 7 1 9-3z"/></svg>
+          </div>
+          <h1 class="gala-title">영예의 퀴즈쇼 최종 수상자</h1>
+          <p class="gala-subtitle">함께해 주신 모든 파트너 여러분께 진심으로 감사드립니다</p>
+
+          <div class="podium-stage">
+            <!-- 2nd Place -->
+            <div id="podium-2" class="podium-slot place-2">
+              <div class="podium-crown">🥈</div>
+              <div id="podium-2-name" class="podium-winner">-</div>
+              <div id="podium-2-score" class="podium-pts">0점</div>
+              <div class="podium-pillar">
+                2nd
+                <span id="podium-2-meta" class="podium-meta"></span>
+              </div>
+            </div>
+            <!-- 1st Place -->
+            <div id="podium-1" class="podium-slot place-1">
+              <div class="podium-crown">👑</div>
+              <div id="podium-1-name" class="podium-winner">-</div>
+              <div id="podium-1-score" class="podium-pts">0점</div>
+              <div class="podium-pillar">
+                1st
+                <span id="podium-1-meta" class="podium-meta"></span>
+              </div>
+            </div>
+            <!-- 3rd Place -->
+            <div id="podium-3" class="podium-slot place-3">
+              <div class="podium-crown">🥉</div>
+              <div id="podium-3-name" class="podium-winner">-</div>
+              <div id="podium-3-score" class="podium-pts">0점</div>
+              <div class="podium-pillar">
+                3rd
+                <span id="podium-3-meta" class="podium-meta"></span>
+              </div>
+            </div>
+          </div>
+
+          <div class="podium-actions">
+            <button type="button" id="btn-podium-confetti" class="btn btn-gold">🎉 축하 컨페티 다시 쏘기</button>
+            <button type="button" id="btn-podium-all" class="btn">📋 전체 순위표 & CSV 다운로드</button>
+            <button type="button" id="btn-podium-restart" class="btn btn-ghost">🔄 새 퀴즈쇼 시작</button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Modal: Quiz Question Editor -->
+  <div id="modal-editor" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h2>✏️ 퀴즈 문항 편집기 (변경 후 저장 시 새 방부터 적용)</h2>
+        <button type="button" class="btn btn-sm btn-ghost" data-close-modal="modal-editor">닫기 ✕</button>
+      </div>
+      <div id="editor-list" class="modal-body"></div>
+      <div class="modal-foot">
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button type="button" id="btn-add-q" class="btn btn-sm">+ 문항 추가</button>
+          <button type="button" id="btn-shuffle-q" class="btn btn-sm btn-ghost">🔀 순서 랜덤 섞기</button>
+          <button type="button" id="btn-export-q" class="btn btn-sm btn-ghost">⬇ JSON 백업</button>
+          <button type="button" id="btn-import-q" class="btn btn-sm btn-ghost">⬆ JSON 불러오기</button>
+          <input type="file" id="input-import-q" accept="application/json,.json" style="display:none;" />
+          <button type="button" id="btn-reset-q" class="btn btn-sm btn-ghost">기본 21문항 복원</button>
+        </div>
+        <button type="button" id="btn-save-q" class="btn btn-gold">저장 및 즉시 반영</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Full Standings & CSV Export -->
+  <div id="modal-standings" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h2>📋 전체 참가자 순위표</h2>
+        <button type="button" class="btn btn-sm btn-ghost" data-close-modal="modal-standings">닫기 ✕</button>
+      </div>
+      <div class="modal-body">
+        <table class="standings-table">
+          <thead>
+            <tr><th>순위</th><th>참가자 (회사_성함)</th><th>정답 수</th><th>총점</th></tr>
+          </thead>
+          <tbody id="standings-tbody"></tbody>
+        </table>
+      </div>
+      <div class="modal-foot">
+        <span style="font-size:0.84rem;color:var(--ink-secondary);">경품 수령 확인용 CSV 파일로 저장할 수 있습니다.</span>
+        <button type="button" id="btn-download-csv" class="btn btn-gold btn-sm">⬇ CSV 다운로드</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="quiz-config.js"></script>
+  <script type="module" src="host.js"></script>
+</body>
+</html>
