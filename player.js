@@ -165,7 +165,7 @@ function renderQuestionPlay(sess) {
   showView('play');
 
   const startedMs = sess.q_started_at ? Date.parse(sess.q_started_at) : state.qLocalOpenedAt;
-  const refStart = Number.isFinite(startedMs) && Math.abs(Date.now() - startedMs) < 30000 ? startedMs : state.qLocalOpenedAt;
+  const refStart = Number.isFinite(startedMs) && Math.abs(Date.now() - startedMs) < Math.max(30000, durationSec * 1200) ? startedMs : state.qLocalOpenedAt;
 
   state.timerId = setInterval(() => {
     const elapsed = (Date.now() - refStart) / 1000;

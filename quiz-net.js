@@ -34,7 +34,7 @@ export function calcPoints(isCorrect, elapsedMs, durationSec, prevStreak) {
 
 export function loadEditableQuestions() {
   try {
-    const saved = localStorage.getItem('pad_quiz_custom_questions_v3');
+    const saved = localStorage.getItem('pad_quiz_custom_questions_v4');
     if (saved) {
       const parsed = JSON.parse(saved);
       if (Array.isArray(parsed) && parsed.length > 0) return parsed;
@@ -44,11 +44,11 @@ export function loadEditableQuestions() {
 }
 
 export function saveEditableQuestions(list) {
-  localStorage.setItem('pad_quiz_custom_questions_v3', JSON.stringify(list));
+  localStorage.setItem('pad_quiz_custom_questions_v4', JSON.stringify(list));
 }
 
 export function resetEditableQuestions() {
-  localStorage.removeItem('pad_quiz_custom_questions_v3');
+  localStorage.removeItem('pad_quiz_custom_questions_v4');
   return JSON.parse(JSON.stringify(CFG.QUESTIONS));
 }
 
@@ -164,8 +164,8 @@ function createLocalEngine() {
           const wrongs = [0, 1, 2, 3].filter((x) => x !== question.answer);
           choice = wrongs[Math.floor(Math.random() * wrongs.length)];
         }
-        const elapsedMs = Math.round((1.4 + Math.random() * Math.max(2, (question.timeSec || 15) - 2.2)) * 1000);
-        const { points } = calcPoints(isCorrect, elapsedMs, question.timeSec || 15, b.streak);
+        const elapsedMs = Math.round((1.4 + Math.random() * Math.max(2, (question.timeSec || CFG.DEFAULT_TIME_SEC) - 2.2)) * 1000);
+        const { points } = calcPoints(isCorrect, elapsedMs, question.timeSec || CFG.DEFAULT_TIME_SEC, b.streak);
         room.answers.push({
           id: `ans-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
           session_code: code,
@@ -226,7 +226,7 @@ function createLocalEngine() {
       room.players.forEach((p) => {
         const a = ansByPlayer.get(p.id);
         if (a && a.choice === question.answer) {
-          const { points, newStreak } = calcPoints(true, a.elapsed_ms, question.timeSec || 15, p.streak);
+          const { points, newStreak } = calcPoints(true, a.elapsed_ms, question.timeSec || CFG.DEFAULT_TIME_SEC, p.streak);
           p.score += points;
           p.correct_count += 1;
           p.streak = newStreak;
@@ -384,8 +384,8 @@ function createSupabaseEngine() {
           const wrongs = [0, 1, 2, 3].filter((x) => x !== question.answer);
           choice = wrongs[Math.floor(Math.random() * wrongs.length)];
         }
-        const elapsedMs = Math.round((1.5 + Math.random() * Math.max(2, (question.timeSec || 15) - 2.5)) * 1000);
-        const { points } = calcPoints(isCorrect, elapsedMs, question.timeSec || 15, b.streak);
+        const elapsedMs = Math.round((1.5 + Math.random() * Math.max(2, (question.timeSec || CFG.DEFAULT_TIME_SEC) - 2.5)) * 1000);
+        const { points } = calcPoints(isCorrect, elapsedMs, question.timeSec || CFG.DEFAULT_TIME_SEC, b.streak);
         payload.push({
           session_code: code,
           q_index: qIndex,
@@ -442,7 +442,7 @@ function createSupabaseEngine() {
       const updated = players.map((p) => {
         const a = ansByPlayer.get(p.id);
         if (a && a.choice === question.answer) {
-          const { points, newStreak } = calcPoints(true, a.elapsed_ms, question.timeSec || 15, p.streak);
+          const { points, newStreak } = calcPoints(true, a.elapsed_ms, question.timeSec || CFG.DEFAULT_TIME_SEC, p.streak);
           return {
             ...p,
             score: p.score + points,

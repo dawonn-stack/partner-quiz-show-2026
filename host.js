@@ -24,7 +24,7 @@ const state = {
   timerId: null,
   botTimerIds: [],
   qStartedAt: 0,
-  durationSec: 15,
+  durationSec: 90,
   unsub: null,
   revealing: false,
 };
@@ -172,7 +172,10 @@ async function startQuestion(idx) {
   $('#timer-fill').style.width = '100%';
   $('#reveal-panel').style.display = 'none';
   $('#view-question').classList.remove('is-revealed');
-  $('#btn-reveal-now').style.display = 'inline-flex';
+  const revealBtn = $('#btn-reveal-now');
+  revealBtn.disabled = false;
+  revealBtn.textContent = '정답 공개';
+  revealBtn.style.display = 'inline-flex';
   $('#btn-show-leaderboard').style.display = 'none';
 
   const grid = $('#host-choices');
@@ -233,10 +236,23 @@ async function revealCurrentQuestion() {
   if (state.revealing || state.phase !== 'question') return;
   state.revealing = true;
   clearTimers();
-  state.phase = 'reveal';
+  const revealBtn = $('#btn-reveal-now');
+  revealBtn.disabled = true;
+  revealBtn.textContent = '채점 중...';
 
   const q = state.questions[state.qIndex];
-  const { counts, totalAnswered, players } = await engine.tallyAndScoreQuestion(state.code, state.qIndex, q);
+  let counts, totalAnswered, players;
+  try {
+    ({ counts, totalAnswered, players } = await engine.tallyAndScoreQuestion(state.code, state.qIndex, q));
+  } catch (e) {
+    console.error(e);
+    state.revealing = false;
+    revealBtn.disabled = false;
+    revealBtn.textContent = '정답 공개';
+    toast('채점 중 오류가 발생했습니다. 다시 눌러 주세요.');
+    return;
+  }
+  state.phase = 'reveal';
   state.players = players;
 
   $('#q-answered').textContent = String(totalAnswered);
@@ -413,8 +429,8 @@ function renderEditorList() {
           <button type="button" class="btn btn-sm btn-ghost" data-move-q="${idx}" data-dir="-1" ${idx === 0 ? 'disabled' : ''} title="위로 이동">▲</button>
           <button type="button" class="btn btn-sm btn-ghost" data-move-q="${idx}" data-dir="1" ${idx === draftQuestions.length - 1 ? 'disabled' : ''} title="아래로 이동">▼</button>
           <input class="field-input" style="width:130px;padding:5px 8px;font-size:0.82rem;" data-f="category" data-i="${idx}" value="${escapeAttr(q.category || '')}" placeholder="카테고리" />
-          <select class="field-select" style="width:86px;padding:5px 8px;font-size:0.82rem;" data-f="timeSec" data-i="${idx}">
-            ${[10, 15, 20, 30].map((s) => `<option value="${s}" ${Number(q.timeSec) === s ? 'selected' : ''}>${s}초</option>`).join('')}
+          <select class="field-select" style="width:104px;padding:5px 8px;font-size:0.82rem;" data-f="timeSec" data-i="${idx}">
+            ${[10, 15, 20, 30, 60, 90].map((s) => `<option value="${s}" ${Number(q.timeSec) === s ? 'selected' : ''}>${s === 90 ? '1분 30초' : `${s}초`}</option>`).join('')}
           </select>
           <select class="field-select" style="width:100px;padding:5px 8px;font-size:0.82rem;" data-f="answer" data-i="${idx}">
             ${NUMS.map((n, ci) => `<option value="${ci}" ${Number(q.answer) === ci ? 'selected' : ''}>정답 ${n}</option>`).join('')}
@@ -575,7 +591,7 @@ function init() {
     draftQuestions.push({
       id: Date.now(),
       category: 'Bonus Quiz',
-      timeSec: 15,
+      timeSec: 90,
       questionImage: '',
       revealImage: '',
       question: '',
@@ -628,7 +644,7 @@ function init() {
       ev.preventDefault();
       if (state.phase === 'lobby') $('#btn-start-quiz').click();
       else if (state.phase === 'question') $('#btn-reveal-now').click();
-      else if (state.phase === 'reveal') $('#btn-show-leaderboard').click();
+      else if (state.phase === 'reveal' && $('#btn-show-leaderboard').style.display !== 'none') $('#btn-show-leaderboard').click();
       else if (state.phase === 'leaderboard') $('#btn-next-q').click();
     }
   });

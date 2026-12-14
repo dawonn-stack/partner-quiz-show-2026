@@ -18,7 +18,7 @@ window.QUIZ_CONFIG = {
   EVENT_HOST_ORG: 'Google Cloud Korea Partner Appreciation Day',
 
   // 기본 문항당 제한 시간 (초)
-  DEFAULT_TIME_SEC: 15,
+  DEFAULT_TIME_SEC: 90,
   // 점수 체계: 정답 기본점수 + 스피드 보너스(최대 500) + 연속 정답 스트릭 보너스
   BASE_POINTS: 500,
   SPEED_BONUS_MAX: 500,
@@ -36,7 +36,7 @@ window.QUIZ_CONFIG = {
     {
       id: 1,
       category: 'Google AI',
-      timeSec: 15,
+      timeSec: 90,
       questionImage: 'q01-q.jpg',
       revealImage: 'q01-a.png',
       question: "'Gemini'는 쌍둥이자리 외에 NASA의 우주 계획에서도 이름을 따왔습니다. 딥마인드(DeepMind)와 합쳐져 제미나이를 탄생시킨 구글의 AI 연구팀 이름은?",
@@ -47,7 +47,7 @@ window.QUIZ_CONFIG = {
     {
       id: 2,
       category: 'Global Tradition',
-      timeSec: 15,
+      timeSec: 90,
       questionImage: 'q02-q.jpg',
       revealImage: 'q02-a.jpg',
       question: "덴마크에서는 12월 31일 밤에 친한 친구나 소중한 사람의 집 현관문 앞에 '이것'이 잔뜩 쌓여 있을수록 인기가 많고 복이 온다고 기뻐합니다. 무엇일까요?",
@@ -63,7 +63,7 @@ window.QUIZ_CONFIG = {
     {
       id: 3,
       category: 'Google Trivia 2',
-      timeSec: 15,
+      timeSec: 90,
       questionImage: 'q03-q.jpg',
       revealImage: 'q03-a.png',
       question: "구글 로고(G-o-o-g-l-e) 글자 색상 중, 빨강, 파랑, 노랑 같은 '삼원색' 법칙을 깨고 홀로 '초록색'을 차지하고 있는 철자는 무엇일까요?",
@@ -74,7 +74,7 @@ window.QUIZ_CONFIG = {
     {
       id: 4,
       category: 'All about Google Cloud Korea',
-      timeSec: 15,
+      timeSec: 90,
       questionImage: 'q04-q.jpg',
       revealImage: 'q04-a.jpg',
       question: '올해 있었던 구글 클라우드 행사가 아닌 것은?',
@@ -90,7 +90,7 @@ window.QUIZ_CONFIG = {
     {
       id: 5,
       category: 'AI Trivia 2',
-      timeSec: 15,
+      timeSec: 90,
       questionImage: 'q05-q.jpg',
       revealImage: 'q05-a.jpg',
       question: "생성형 AI가 가끔 없는 사실을 진짜처럼 아주 당당하게 지어내어 우기는 현상을 '할루시네이션(환각)'이라고 합니다. 다음 중 대표적인 한국의 할루시네이션 유발 질문으로 가장 유명한 것은 무엇일까요?",
@@ -106,7 +106,7 @@ window.QUIZ_CONFIG = {
     {
       id: 6,
       category: 'Google Fun Fact',
-      timeSec: 15,
+      timeSec: 90,
       questionImage: 'q06-q.jpg',
       revealImage: 'q06-a.jpg',
       question: '구글 데이터센터 주변의 잡초를 친환경적으로 제거하고 화재를 예방하기 위해 구글이 실제로 고용했던 동물은 무엇일까요?',
@@ -117,7 +117,7 @@ window.QUIZ_CONFIG = {
     {
       id: 7,
       category: 'Google Gemini 4',
-      timeSec: 15,
+      timeSec: 90,
       questionImage: 'q07-q.png',
       revealImage: 'q07-a.jpg',
       question: "구글의 최신 'Gemini 4' 모델 패밀리는 원소 이름(Alphabetical Order)의 앞글자를 따서 출시 및 개발 순서대로 명명되고 있습니다. 다음 중 실제로 일반에 출시(GA)된 Gemini 4 모델이 아닌 것은 무엇일까요?",
@@ -133,7 +133,7 @@ window.QUIZ_CONFIG = {
     {
       id: 8,
       category: 'Gemini Quiz',
-      timeSec: 15,
+      timeSec: 90,
       questionImage: 'q08-q.jpg',
       revealImage: 'q08-a.jpg',
       question: '제미나이가 유명 겨울 노래 가사를 다음 이모지 🎁 ❌ 👉 🎄 ❤️로 번역하였습니다. 이 노래는 어떤 곡일까요?',
@@ -144,7 +144,7 @@ window.QUIZ_CONFIG = {
     {
       id: 9,
       category: 'Google의 어원',
-      timeSec: 15,
+      timeSec: 90,
       questionImage: 'q09-q.jpg',
       revealImage: 'q09-a.jpg',
       question: "구글(Google)이라는 이름은 원래 창업자들이 의도했던 단어의 '오타'에서 시작되었습니다. 원래 쓰려고 했던 수학 단위의 이름은 무엇일까요?",
@@ -160,7 +160,7 @@ window.QUIZ_CONFIG = {
     {
       id: 10,
       category: 'Year-End Korea',
-      timeSec: 15,
+      timeSec: 90,
       questionImage: 'q10-q.jpg',
       revealImage: 'q10-a.jpg',
       question: '보신각 제야의 종 행사에서는 한 해를 마무리하고 새해를 맞이하며 총 몇 번 종을 칠까요?',
@@ -171,7 +171,7 @@ window.QUIZ_CONFIG = {
     {
       id: 11,
       category: 'AI Trivia 1',
-      timeSec: 15,
+      timeSec: 90,
       questionImage: 'q11-q.jpg',
       revealImage: 'q11-a.jpg',
       question: '프롬프트 엔지니어들 사이에서 AI에게 답변을 가장 잘 받아내는 검증된 비법이 있습니다. 다음 중 AI의 성능을 일시적으로 가장 끌어올릴 수 있는 프롬프트 팁은 무엇일까요?',
@@ -187,7 +187,7 @@ window.QUIZ_CONFIG = {
     {
       id: 12,
       category: 'Google Trivia 1',
-      timeSec: 15,
+      timeSec: 90,
       questionImage: 'q12-q.jpg',
       revealImage: 'q12-a.jpg',
       question: "구글 검색창에 '이 단어'를 검색하면 화면이 360도 빙글 돌아가는 이스터 에그가 작동합니다. 무엇일까요?",
@@ -203,7 +203,7 @@ window.QUIZ_CONFIG = {
     {
       id: 13,
       category: 'Google History',
-      timeSec: 15,
+      timeSec: 90,
       questionImage: 'q13-q.jpg',
       revealImage: 'q13-a.jpg',
       question: "구글을 창업한 전설의 파트너 '래리 페이지'와 '세르게이 브린'이 스탠퍼드 대학원에서 처음 만났을 때 만든 검색엔진의 원래 이름은 무엇이었을까요?",
@@ -214,7 +214,7 @@ window.QUIZ_CONFIG = {
     {
       id: 14,
       category: 'Google Culture',
-      timeSec: 15,
+      timeSec: 90,
       questionImage: 'q14-q.jpg',
       revealImage: 'q14-a.jpg',
       question: '구글 본사 캠퍼스(Googleplex)에서 직원들이 건물 간 이동을 위해 가장 많이 타는 알록달록한 ‘이것’의 이름은?',
@@ -225,7 +225,7 @@ window.QUIZ_CONFIG = {
     {
       id: 15,
       category: 'AI Trivia 3',
-      timeSec: 15,
+      timeSec: 90,
       questionImage: 'q15-q.jpg',
       revealImage: 'q15-a.jpg',
       question: '2023년 연말, 수많은 전 세계 개발자들이 "GPT-4가 갑자기 성의 없이 코드를 짜주고 질문을 대충 얼버무린다"며 집단 불만을 제기했습니다. 조사 결과 AI가 나태해진 뜻밖의 가설은 무엇이었을까요?',
@@ -241,7 +241,7 @@ window.QUIZ_CONFIG = {
     {
       id: 16,
       category: 'Year-End Culture',
-      timeSec: 15,
+      timeSec: 90,
       questionImage: 'q16-q.jpg',
       revealImage: 'q16-a.jpg',
       question: '세계 여러 나라의 독특한 연말 풍습 중, 실제로 존재하는 전통은 무엇일까요?',
@@ -257,7 +257,7 @@ window.QUIZ_CONFIG = {
     {
       id: 17,
       category: 'Google Easter Egg',
-      timeSec: 15,
+      timeSec: 90,
       questionImage: 'q17-q.jpg',
       revealImage: 'q17-a.jpg',
       question: '구글 검색창에 연말 시즌 특정 단어를 영어로 검색하면 화면에 귀여운 이스터에그 애니메이션이 나타납니다. 눈이 내리거나 서리가 끼는 효과를 볼 수 있었던 검색어는?',
@@ -268,7 +268,7 @@ window.QUIZ_CONFIG = {
     {
       id: 18,
       category: '2027 New Year',
-      timeSec: 15,
+      timeSec: 90,
       questionImage: 'q18-q.jpg',
       revealImage: 'q18-a.jpg',
       question: '다가오는 2027년은 육십갑자 중 어떤 동물의 해일까요?',
@@ -279,7 +279,7 @@ window.QUIZ_CONFIG = {
     {
       id: 19,
       category: 'Google Korea Office',
-      timeSec: 15,
+      timeSec: 90,
       questionImage: 'q19-q.jpg',
       revealImage: 'q19-a.jpg',
       question: '다음 중 구글 오피스 내 파트너 행사 장소가 아닌 것은?',
@@ -290,7 +290,7 @@ window.QUIZ_CONFIG = {
     {
       id: 20,
       category: 'Google Holiday',
-      timeSec: 15,
+      timeSec: 90,
       questionImage: 'q20-q.jpg',
       revealImage: 'q20-a.jpg',
       question: '매년 연말이 되면 구글이 전 세계 어린이와 어른들을 위해 오픈하는 유명한 12월 한정 인터랙티브 웹 서비스의 이름은?',
@@ -306,7 +306,7 @@ window.QUIZ_CONFIG = {
     {
       id: 21,
       category: 'Appreciation',
-      timeSec: 15,
+      timeSec: 90,
       questionImage: 'q21-q.jpg',
       revealImage: 'q21-a.jpg',
       question: "영어의 'Think(생각하다)'와 'Thank(감사하다)'는 고대 영어에서 같은 어원을 공유합니다. 즉, '감사'란 본래 어떤 행위에서 비롯된 말일까요?",
