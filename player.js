@@ -20,7 +20,6 @@ const state = {
   qLocalOpenedAt: 0,
   timerId: null,
   unsub: null,
-  selectedCompany: '',
 };
 
 let toastTimer;
@@ -50,28 +49,7 @@ function clearResume() {
   localStorage.removeItem(RESUME_KEY);
 }
 
-/* ---------- 1. Partner Quick Chips ---------- */
-function renderPartnerChips() {
-  const box = $('#partner-chips');
-  box.replaceChildren(...CFG.PARTNERS.map((p) => {
-    const btn = document.createElement('button');
-    btn.type = 'button';
-    btn.className = 'partner-chip';
-    btn.textContent = p;
-    btn.addEventListener('click', () => {
-      state.selectedCompany = p;
-      box.querySelectorAll('.partner-chip').forEach((c) => c.classList.toggle('is-selected', c === btn));
-      const inp = $('#input-nick');
-      const cur = inp.value.trim();
-      const suffix = cur.includes('_') ? cur.split('_').slice(1).join('_') : cur;
-      inp.value = `${p}_${suffix}`;
-      inp.focus();
-    });
-    return btn;
-  }));
-}
-
-/* ---------- 2. Join Flow ---------- */
+/* ---------- 1. Join Flow ---------- */
 async function handleJoin(ev) {
   ev.preventDefault();
   $('#join-error').textContent = '';
@@ -82,14 +60,14 @@ async function handleJoin(ev) {
     return;
   }
   if (!nick) {
-    $('#join-error').textContent = '닉네임(회사명_성함)을 입력해 주세요.';
+    $('#join-error').textContent = '닉네임을 입력해 주세요.';
     return;
   }
 
   const btn = $('#btn-join');
   btn.disabled = true;
   try {
-    const player = await engine.joinPlayer(code, { nickname: nick, company: state.selectedCompany });
+    const player = await engine.joinPlayer(code, { nickname: nick, company: '' });
     state.code = code;
     state.player = player;
     saveResume();
@@ -301,7 +279,6 @@ function escapeHtml(s) {
 
 /* ---------- Init ---------- */
 async function init() {
-  renderPartnerChips();
   $('#join-form').addEventListener('submit', handleJoin);
 
   const leave = () => {

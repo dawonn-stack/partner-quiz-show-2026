@@ -5,7 +5,7 @@ import {
   saveEditableQuestions,
   resetEditableQuestions,
 } from './quiz-net.js';
-import { SoundFX, launchGoldConfetti, renderJoinQR } from './quiz-fx.js';
+import { SoundFX, BgmPlayer, launchGoldConfetti, renderJoinQR } from './quiz-fx.js';
 
 const CFG = window.QUIZ_CONFIG;
 const SHAPES = ['▲', '◆', '●', '■'];
@@ -87,6 +87,7 @@ async function createNewRoom() {
 
   renderLobbyRoster([]);
   showView('lobby');
+  BgmPlayer.setMode('lobby');
 
   state.unsub = engine.subscribe(state.code, pollState);
   toast(`새 퀴즈방이 열렸습니다 (PIN: ${state.code})`);
@@ -189,6 +190,7 @@ async function startQuestion(idx) {
 
   showView('question');
   SoundFX.startQ();
+  BgmPlayer.setMode('quiz');
 
   // Schedule realistic staggered bot answers if test bots are present
   const hasBots = state.players.some((p) => p.is_bot || p.nickname.startsWith('[TEST] '));
@@ -291,6 +293,8 @@ async function revealCurrentQuestion() {
   $('#btn-show-leaderboard').style.display = 'inline-flex';
   $('#btn-show-leaderboard').textContent = isLast ? '🏆 최종 1·2·3위 시상대 공개 →' : '실시간 순위 보기 →';
 
+  BgmPlayer.setMode('lobby');
+  BgmPlayer.duck(850);
   SoundFX.reveal();
 }
 
@@ -327,6 +331,7 @@ async function showLeaderboard() {
 
   $('#btn-next-q').textContent = `다음 문제 (Q${state.qIndex + 2} / ${state.questions.length}) →`;
   showView('leaderboard');
+  BgmPlayer.setMode('lobby');
 }
 
 /* ---------- 5. Final Podium (3rd -> 2nd -> 1st) ---------- */
@@ -355,6 +360,7 @@ async function showPodium() {
   setTimeout(() => { $('#podium-2').classList.add('is-shown'); SoundFX.join(); }, 1350);
   setTimeout(() => {
     $('#podium-1').classList.add('is-shown');
+    BgmPlayer.duck(2200);
     SoundFX.fanfare();
     launchGoldConfetti($('#confetti-canvas'), 7500);
   }, 2400);
@@ -496,6 +502,7 @@ function init() {
   $('#btn-next-q').addEventListener('click', () => startQuestion(state.qIndex + 1));
 
   $('#btn-podium-confetti').addEventListener('click', () => {
+    BgmPlayer.duck(2200);
     SoundFX.fanfare();
     launchGoldConfetti($('#confetti-canvas'), 6000);
   });
@@ -504,6 +511,11 @@ function init() {
   $('#btn-download-csv').addEventListener('click', downloadCsv);
   $('#btn-podium-restart').addEventListener('click', createNewRoom);
 
+  $('#btn-bgm').addEventListener('click', () => {
+    const on = BgmPlayer.toggle();
+    $('#btn-bgm').textContent = on ? '🎵 BGM 켜짐' : '🔇 BGM 꺼짐';
+    toast(on ? '🎵 배경음악이 켜졌습니다 (대기실·문제 자동 전환)' : '배경음악을 껐습니다.');
+  });
   $('#btn-sound').addEventListener('click', () => {
     const muted = SoundFX.toggleMute();
     $('#btn-sound').textContent = muted ? '🔇 음소거' : '🔊 효과음 켜짐';
@@ -609,6 +621,7 @@ function init() {
   document.addEventListener('keydown', (ev) => {
     if (ev.target.matches('input, textarea, select')) return;
     if (document.querySelector('.modal-backdrop.is-open')) return;
+    if (ev.key === 'b' || ev.key === 'B') $('#btn-bgm').click();
     if (ev.key === 'm' || ev.key === 'M') $('#btn-sound').click();
     if (ev.key === 'f' || ev.key === 'F') $('#btn-fullscreen').click();
     if (ev.key === ' ' || ev.key === 'ArrowRight') {

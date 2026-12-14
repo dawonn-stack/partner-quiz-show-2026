@@ -67,6 +67,164 @@ export const SoundFX = (() => {
   };
 })();
 
+/* ---------- 1b. Built-in Web Audio Holiday Gala & Quiz BGM (Host Only) ---------- */
+export const BgmPlayer = (() => {
+  let ctx = null;
+  let master = null;
+  let filter = null;
+  let timerId = null;
+  let duckTimer = null;
+  let enabled = false;
+  let mode = 'lobby'; // 'lobby' | 'quiz'
+  let step = 0;
+
+  const BASE_VOL = 0.22;
+
+  const ensureGraph = () => {
+    if (!ctx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return false;
+      ctx = new AC();
+      filter = ctx.createBiquadFilter();
+      filter.type = 'lowpass';
+      filter.frequency.value = 1850;
+      master = ctx.createGain();
+      master.gain.value = 0.0001;
+      filter.connect(master);
+      master.connect(ctx.destination);
+    }
+    if (ctx.state === 'suspended') ctx.resume().catch(() => {});
+    return true;
+  };
+
+  const playNote = (freq, dur, vol, type = 'triangle', attack = 0.02) => {
+    if (!ctx || !filter || !freq) return;
+    const now = ctx.currentTime + 0.01;
+    const osc = ctx.createOscillator();
+    const g = ctx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, now);
+    g.gain.setValueAtTime(0.0001, now);
+    g.gain.linearRampToValueAtTime(Math.max(0.0002, vol), now + attack);
+    g.gain.exponentialRampToValueAtTime(0.0001, now + Math.max(attack + 0.03, dur));
+    osc.connect(g);
+    g.connect(filter);
+    osc.start(now);
+    osc.stop(now + dur + 0.04);
+  };
+
+  // Warm Holiday Gala Lounge (Cmaj7 -> Am7 -> Fmaj7 -> G6, 32 eighth-note steps @ ~96 BPM)
+  const LOBBY_ARP = [
+    261.63, 329.63, 392.00, 493.88, 523.25, 493.88, 392.00, 329.63,
+    220.00, 261.63, 329.63, 392.00, 523.25, 392.00, 329.63, 261.63,
+    174.61, 220.00, 261.63, 329.63, 440.00, 329.63, 261.63, 220.00,
+    196.00, 246.94, 293.66, 329.63, 392.00, 329.63, 293.66, 246.94,
+  ];
+  const LOBBY_BASS = [130.81, 110.00, 87.31, 98.00];
+  const LOBBY_BELL = [783.99, 0, 659.25, 0, 523.25, 0, 587.33, 0];
+
+  // Upbeat Quiz Show Groove (32 eighth-note steps @ ~130 BPM)
+  const QUIZ_BASS = [
+    130.81, 0, 130.81, 196.00, 130.81, 0, 196.00, 146.83,
+    110.00, 0, 110.00, 164.81, 110.00, 0, 164.81, 130.81,
+    87.31,  0, 87.31,  130.81, 87.31,  0, 130.81, 98.00,
+    98.00,  0, 98.00,  146.83, 110.00, 0, 123.47, 146.83,
+  ];
+  const QUIZ_LEAD = [
+    523.25, 0, 659.25, 523.25, 783.99, 0, 659.25, 0,
+    523.25, 0, 659.25, 523.25, 659.25, 587.33, 523.25, 0,
+    440.00, 0, 523.25, 659.25, 698.46, 0, 659.25, 523.25,
+    587.33, 0, 659.25, 587.33, 493.88, 0, 587.33, 0,
+  ];
+
+  const tickStep = () => {
+    if (!enabled || !ctx) return;
+    if (mode === 'quiz') {
+      const i = step % 32;
+      if (QUIZ_BASS[i]) playNote(QUIZ_BASS[i], 0.17, 0.24, 'triangle', 0.008);
+      if (QUIZ_LEAD[i]) playNote(QUIZ_LEAD[i], 0.16, 0.14, 'triangle', 0.01);
+      if (i % 2 === 1) playNote(1760, 0.03, 0.025, 'sine', 0.004);
+    } else {
+      const i = step % 32;
+      if (i % 8 === 0) playNote(LOBBY_BASS[Math.floor(i / 8)], 2.2, 0.22, 'sine', 0.08);
+      if (i % 4 === 0 && LOBBY_BELL[Math.floor(i / 4)]) {
+        playNote(LOBBY_BELL[Math.floor(i / 4)], 1.05, 0.08, 'sine', 0.025);
+      }
+      playNote(LOBBY_ARP[i], 0.58, 0.12, 'triangle', 0.025);
+    }
+    step = (step + 1) % 32;
+  };
+
+  const stopLoop = () => {
+    if (timerId) {
+      clearInterval(timerId);
+      timerId = null;
+    }
+  };
+
+  const startLoop = () => {
+    stopLoop();
+    if (!enabled || !ensureGraph()) return false;
+    step = 0;
+    const now = ctx.currentTime;
+    filter.frequency.cancelScheduledValues(now);
+    filter.frequency.setTargetAtTime(mode === 'quiz' ? 2350 : 1750, now, 0.12);
+    master.gain.cancelScheduledValues(now);
+    master.gain.setTargetAtTime(BASE_VOL, now, 0.16);
+    const intervalMs = mode === 'quiz' ? 230 : 310;
+    tickStep();
+    timerId = setInterval(tickStep, intervalMs);
+    return true;
+  };
+
+  const fadeOut = () => {
+    stopLoop();
+    clearTimeout(duckTimer);
+    if (ctx && master) {
+      const now = ctx.currentTime;
+      master.gain.cancelScheduledValues(now);
+      master.gain.setTargetAtTime(0.0001, now, 0.1);
+    }
+  };
+
+  return {
+    isEnabled: () => enabled,
+    toggle() {
+      enabled = !enabled;
+      if (enabled) {
+        if (!startLoop()) enabled = false;
+      } else {
+        fadeOut();
+      }
+      return enabled;
+    },
+    setMode(nextMode) {
+      const normalized = nextMode === 'quiz' ? 'quiz' : 'lobby';
+      if (mode === normalized) return;
+      mode = normalized;
+      if (enabled) startLoop();
+    },
+    duck(durationMs = 900) {
+      if (!enabled || !ctx || !master) return;
+      clearTimeout(duckTimer);
+      const now = ctx.currentTime;
+      master.gain.cancelScheduledValues(now);
+      master.gain.setTargetAtTime(BASE_VOL * 0.25, now, 0.05);
+      duckTimer = setTimeout(() => {
+        if (enabled && ctx && master) {
+          const t = ctx.currentTime;
+          master.gain.cancelScheduledValues(t);
+          master.gain.setTargetAtTime(BASE_VOL, t, 0.22);
+        }
+      }, durationMs);
+    },
+    stop() {
+      enabled = false;
+      fadeOut();
+    },
+  };
+})();
+
 /* ---------- 2. Gold & Champagne Confetti Canvas ---------- */
 export function launchGoldConfetti(canvas, durationMs = 6000) {
   if (!canvas) return;

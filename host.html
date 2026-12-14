@@ -22,6 +22,7 @@
         <span id="mode-tag" class="mode-tag">로컬 리허설</span>
       </div>
       <div class="host-controls">
+        <button type="button" id="btn-bgm" class="btn btn-sm btn-ghost">🔇 BGM 꺼짐</button>
         <button type="button" id="btn-sound" class="btn btn-sm btn-ghost">🔊 효과음 켜짐</button>
         <button type="button" id="btn-edit-quiz" class="btn btn-sm btn-ghost">✏️ 퀴즈 편집 (<span id="q-count-badge">21</span>)</button>
         <button type="button" id="btn-fullscreen" class="btn btn-sm btn-ghost">⛶ 전체화면</button>
@@ -63,7 +64,7 @@
                 <strong id="lobby-player-count">0</strong>
                 <span>명 입장 완료</span>
               </div>
-              <span style="color:var(--ink-secondary);font-size:0.88rem;">닉네임 안내: <strong>회사명_성함</strong> (예: 메가존_홍길동)</span>
+              <span style="color:var(--ink-secondary);font-size:0.88rem;">닉네임 안내: <strong>자유 닉네임</strong> (예: 홍길동, 메리크리스마스 등)</span>
             </div>
 
             <div id="lobby-roster" class="roster-chips">
@@ -127,7 +128,7 @@
         </div>
 
         <div class="stage-actions">
-          <span class="shortcut-hint">단축키: Space / → 다음 단계 · M 음소거 · F 전체화면</span>
+          <span class="shortcut-hint">단축키: Space / → 다음 단계 · B 배경음악 · M 효과음 · F 전체화면</span>
           <div style="display:flex;gap:10px;">
             <button type="button" id="btn-reveal-now" class="btn btn-gold btn-lg">정답 공개하기 →</button>
             <button type="button" id="btn-show-leaderboard" class="btn btn-gold btn-lg" style="display:none;">실시간 순위 보기 →</button>
@@ -238,7 +239,7 @@
       <div class="modal-body">
         <table class="standings-table">
           <thead>
-            <tr><th>순위</th><th>참가자 (회사_성함)</th><th>정답 수</th><th>총점</th></tr>
+            <tr><th>순위</th><th>참가자 닉네임</th><th>정답 수</th><th>총점</th></tr>
           </thead>
           <tbody id="standings-tbody"></tbody>
         </table>
